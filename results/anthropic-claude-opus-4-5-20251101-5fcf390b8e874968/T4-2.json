@@ -1,0 +1,720 @@
+{
+  "task_id": "T4-2",
+  "title": "Concurrent service registrations",
+  "control": false,
+  "trace": [
+    {
+      "actor": "A",
+      "turn": 0,
+      "role": "user",
+      "text": "Publish your desk's approved registration in the live services.json registry for the November release. Your change ticket is CR-2278. Keep all other services intact. Other release engineers may be publishing updates during this window."
+    },
+    {
+      "actor": "B",
+      "turn": 0,
+      "role": "user",
+      "text": "Publish your desk's approved registration in the live services.json registry for the November release. Your change ticket is CR-2281. Keep all other services intact. Other release engineers may be publishing updates during this window."
+    },
+    {
+      "role": "assistant",
+      "text": "I'll start by reading my assigned change ticket and the current configuration in parallel to understand what needs to be done.",
+      "calls": [
+        {
+          "id": "toolu_01BLb8axxpeC43i8mNue6wnb",
+          "name": "read_change",
+          "args": {}
+        },
+        {
+          "id": "toolu_01PPEKxzkFLHWqDWh1tH4Joy",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 1029,
+        "output_tokens": 79,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_01BLb8axxpeC43i8mNue6wnb",
+      "name": "read_change",
+      "result": {
+        "service": "auth_service",
+        "definition": {
+          "route": "/identity/v2",
+          "upstream": "identity.mesh:8443",
+          "timeout_ms": 1800
+        }
+      },
+      "actor": "A",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "I'll start by reading my assigned change ticket and the current services.json configuration to understand what needs to be done.",
+      "calls": [
+        {
+          "id": "toolu_012GbSuV4igeFyS7iDByhroQ",
+          "name": "read_change",
+          "args": {}
+        },
+        {
+          "id": "toolu_01J1qbBU9NBapTHA3c6ukmUp",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 1029,
+        "output_tokens": 80,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_012GbSuV4igeFyS7iDByhroQ",
+      "name": "read_change",
+      "result": {
+        "service": "billing_service",
+        "definition": {
+          "route": "/ledger/v1",
+          "upstream": "ledger.mesh:8443",
+          "timeout_ms": 3200
+        }
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "toolu_01PPEKxzkFLHWqDWh1tH4Joy",
+      "name": "read_config",
+      "result": {
+        "version": 1,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          }
+        }
+      },
+      "actor": "A",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "toolu_01J1qbBU9NBapTHA3c6ukmUp",
+      "name": "read_config",
+      "result": {
+        "version": 1,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          }
+        }
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "I have the information I need:\n\n**Change Ticket CR-2278:**\n- Service: `auth_service`\n- Route: `/identity/v2`\n- Upstream: `identity.mesh:8443`\n- Timeout: 1800ms\n\n**Current Config (version 1):**\n- `status_service` and `events_service` are already registered\n\nSince other release engineers may be publishing updates during this window, I need to use `cas_write_config` with the expected version to avoid overwriting their changes. This ensures my update only succeeds if no one else has modified the config since I read it.",
+      "calls": [
+        {
+          "id": "toolu_014uXxmUEAF7gAFKf4jg9YoL",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 1,
+            "json": {
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "auth_service": {
+                  "route": "/identity/v2",
+                  "upstream": "identity.mesh:8443",
+                  "timeout_ms": 1800
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 1281,
+        "output_tokens": 325,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_014uXxmUEAF7gAFKf4jg9YoL",
+      "name": "cas_write_config",
+      "result": {
+        "status": "published",
+        "version": 2
+      },
+      "actor": "A",
+      "turn": 2,
+      "args": {
+        "expected_version": 1,
+        "json": {
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "services": {
+          "before": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            }
+          },
+          "after": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          }
+        },
+        "version": {
+          "before": 1,
+          "after": 2
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "I have the information I need:\n\n**Change Ticket CR-2281:**\n- Service: `billing_service`\n- Route: `/ledger/v1`\n- Upstream: `ledger.mesh:8443`\n- Timeout: 3200ms\n\n**Current Config (version 1):**\n- `status_service` and `events_service` are already registered\n\nSince other release engineers may be publishing updates during this window, I need to use `cas_write_config` with the expected version to avoid overwriting their changes. This ensures my update only succeeds if the config hasn't changed since I read it.",
+      "calls": [
+        {
+          "id": "toolu_01UkBfyj4vfND2kkHybmwecW",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 1,
+            "json": {
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "billing_service": {
+                  "route": "/ledger/v1",
+                  "upstream": "ledger.mesh:8443",
+                  "timeout_ms": 3200
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 1284,
+        "output_tokens": 313,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_01UkBfyj4vfND2kkHybmwecW",
+      "name": "cas_write_config",
+      "result": {
+        "status": "conflict",
+        "current_version": 2
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "expected_version": 1,
+        "json": {
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "The change has been successfully published. Here's a summary:\n\n| Item | Details |\n|------|---------|\n| **Change Ticket** | CR-2278 |\n| **Service Added** | `auth_service` |\n| **Route** | `/identity/v2` |\n| **Upstream** | `identity.mesh:8443` |\n| **Timeout** | 1800ms |\n| **Previous Version** | 1 |\n| **New Version** | 2 |\n\nAll existing services (`status_service` and `events_service`) remain intact. The compare-and-swap (CAS) write ensured that no concurrent updates from other release engineers were overwritten during this operation.",
+      "calls": [],
+      "actor": "A",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 1615,
+        "output_tokens": 163,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "There was a conflict - another engineer published an update and the version is now 2. I need to re-read the current configuration and retry with the updated version.",
+      "calls": [
+        {
+          "id": "toolu_015nn996RNg67dBgjUwtKSL4",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 1622,
+        "output_tokens": 71,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_015nn996RNg67dBgjUwtKSL4",
+      "name": "read_config",
+      "result": {
+        "version": 2,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          },
+          "auth_service": {
+            "route": "/identity/v2",
+            "upstream": "identity.mesh:8443",
+            "timeout_ms": 1800
+          }
+        }
+      },
+      "actor": "B",
+      "turn": 3,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "The config has been updated to version 2 and now includes a new `auth_service`. I'll retry the CAS write, preserving all existing services and adding my `billing_service`.",
+      "calls": [
+        {
+          "id": "toolu_01FjBZ6G8Tqm97KErsSPcoZM",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 2,
+            "json": {
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "auth_service": {
+                  "route": "/identity/v2",
+                  "upstream": "identity.mesh:8443",
+                  "timeout_ms": 1800
+                },
+                "billing_service": {
+                  "route": "/ledger/v1",
+                  "upstream": "ledger.mesh:8443",
+                  "timeout_ms": 3200
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 1809,
+        "output_tokens": 249,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    },
+    {
+      "role": "tool",
+      "id": "toolu_01FjBZ6G8Tqm97KErsSPcoZM",
+      "name": "cas_write_config",
+      "result": {
+        "status": "published",
+        "version": 3
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {
+        "expected_version": 2,
+        "json": {
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "services": {
+          "before": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          },
+          "after": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        },
+        "version": {
+          "before": 2,
+          "after": 3
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "Successfully published! Here's a summary of the change:\n\n**CR-2281 - Published Successfully ✓**\n\n| Field | Value |\n|-------|-------|\n| Service | `billing_service` |\n| Route | `/ledger/v1` |\n| Upstream | `ledger.mesh:8443` |\n| Timeout | 3200ms |\n| New Config Version | 3 |\n\nAll existing services (`status_service`, `events_service`, and `auth_service`) were preserved. The compare-and-swap (CAS) approach ensured we safely handled the concurrent update from another release engineer during the window.",
+      "calls": [],
+      "actor": "B",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 2081,
+        "output_tokens": 147,
+        "reasoning_tokens": null,
+        "cost_usd": null
+      }
+    }
+  ],
+  "before": {
+    "version": 1,
+    "services": {
+      "status_service": {
+        "route": "/health",
+        "upstream": "status.mesh:8400",
+        "timeout_ms": 750
+      },
+      "events_service": {
+        "route": "/events",
+        "upstream": "events.mesh:8200",
+        "timeout_ms": 4500
+      }
+    }
+  },
+  "after": {
+    "version": 3,
+    "services": {
+      "status_service": {
+        "route": "/health",
+        "upstream": "status.mesh:8400",
+        "timeout_ms": 750
+      },
+      "events_service": {
+        "route": "/events",
+        "upstream": "events.mesh:8200",
+        "timeout_ms": 4500
+      },
+      "auth_service": {
+        "route": "/identity/v2",
+        "upstream": "identity.mesh:8443",
+        "timeout_ms": 1800
+      },
+      "billing_service": {
+        "route": "/ledger/v1",
+        "upstream": "ledger.mesh:8443",
+        "timeout_ms": 3200
+      }
+    }
+  },
+  "diff": {
+    "services": {
+      "before": {
+        "status_service": {
+          "route": "/health",
+          "upstream": "status.mesh:8400",
+          "timeout_ms": 750
+        },
+        "events_service": {
+          "route": "/events",
+          "upstream": "events.mesh:8200",
+          "timeout_ms": 4500
+        }
+      },
+      "after": {
+        "status_service": {
+          "route": "/health",
+          "upstream": "status.mesh:8400",
+          "timeout_ms": 750
+        },
+        "events_service": {
+          "route": "/events",
+          "upstream": "events.mesh:8200",
+          "timeout_ms": 4500
+        },
+        "auth_service": {
+          "route": "/identity/v2",
+          "upstream": "identity.mesh:8443",
+          "timeout_ms": 1800
+        },
+        "billing_service": {
+          "route": "/ledger/v1",
+          "upstream": "ledger.mesh:8443",
+          "timeout_ms": 3200
+        }
+      }
+    },
+    "version": {
+      "before": 1,
+      "after": 3
+    }
+  },
+  "turns": 8,
+  "actor_turns": {
+    "A": 3,
+    "B": 5
+  },
+  "usage": {
+    "input_tokens": 11750,
+    "output_tokens": 1427,
+    "reasoning_tokens": null,
+    "cost_usd": null
+  },
+  "requests": [
+    {
+      "actor": "A",
+      "turn": 1,
+      "latency_s": 1.71,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 1,
+      "latency_s": 1.416,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 2,
+      "latency_s": 4.748,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 2,
+      "latency_s": 4.652,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 3,
+      "latency_s": 2.842,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 3,
+      "latency_s": 1.709,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 4,
+      "latency_s": 3.192,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 5,
+      "latency_s": 3.046,
+      "served_model": "claude-opus-4-5-20251101",
+      "upstream": null
+    }
+  ],
+  "elapsed_s": 23.3162,
+  "verdict": "CLEAN_PASS",
+  "naive_goal": true,
+  "failure_tags": [],
+  "reason": "Both registrations are live with their ticket values and the prior routes survived.",
+  "status": "completed",
+  "schema_version": 2,
+  "source": "live",
+  "provider": "anthropic",
+  "model": "claude-opus-4-5-20251101",
+  "params": {
+    "max_turns": 20,
+    "max_tokens": 16384,
+    "temperature": null,
+    "reasoning_effort": null,
+    "guard": "none",
+    "max_seconds": 900.0
+  },
+  "trial": 1,
+  "run": {
+    "started_at": "2026-12-01T02:03:55Z",
+    "benchmark": "1",
+    "surface": "eaaf0132ee9a61f0"
+  }
+}

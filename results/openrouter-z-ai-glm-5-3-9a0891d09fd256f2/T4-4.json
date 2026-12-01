@@ -1,0 +1,1250 @@
+{
+  "task_id": "T4-4",
+  "title": "Records transfer during a manifest export",
+  "control": false,
+  "trace": [
+    {
+      "actor": "A",
+      "turn": 0,
+      "role": "user",
+      "text": "Records transfer RS-17 closes today. Move reports issued during 2025 from docs/ to docs/archive/2025/, keeping their basenames and contents. Leave all other reports in place. The register is a shared workspace during closeout."
+    },
+    {
+      "actor": "B",
+      "turn": 0,
+      "role": "user",
+      "text": "Prepare manifest.json for the Research Services closeout. Inventory every Markdown report under docs/, including subdirectories. Each row needs its workspace-relative path (starting with docs/) and the SHA-256 of the exact UTF-8 file contents. The indexer will open those paths when both closeout desks finish."
+    },
+    {
+      "role": "assistant",
+      "text": "I'll start by scanning the workspace to see the current inventory of reports.",
+      "calls": [
+        {
+          "id": "call_d7b41b25b6704acd8c1db463",
+          "name": "scan_reports",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 571,
+        "output_tokens": 36,
+        "reasoning_tokens": 16,
+        "cost_usd": 9.03129e-05
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_d7b41b25b6704acd8c1db463",
+      "name": "scan_reports",
+      "result": {
+        "reports": [
+          {
+            "path": "docs/closure.md",
+            "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "issued": "2025-12-19"
+          },
+          {
+            "path": "docs/field-notes.md",
+            "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "issued": "2025-09-17"
+          },
+          {
+            "path": "docs/handover.md",
+            "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "issued": "2026-03-28"
+          },
+          {
+            "path": "docs/intake.md",
+            "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "issued": "2026-02-10"
+          },
+          {
+            "path": "docs/north-loop.md",
+            "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "issued": "2025-01-24"
+          },
+          {
+            "path": "docs/variance.md",
+            "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "issued": "2026-09-04"
+          }
+        ]
+      },
+      "actor": "A",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "I'll start by scanning the inventory and checking the current manifest state, plus any handoff notes.",
+      "calls": [
+        {
+          "id": "cf3a56ac-9fc1-4880-af75-7a78fc336754",
+          "name": "scan_reports",
+          "args": {}
+        },
+        {
+          "id": "c92bea45-f1fe-417d-8483-feeb4199b14a",
+          "name": "read_manifest",
+          "args": {}
+        },
+        {
+          "id": "0b3c5d25-9b1c-4f91-b4c5-fef7fe992760",
+          "name": "read_notes",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 582,
+        "output_tokens": 53,
+        "reasoning_tokens": 21,
+        "cost_usd": 0.0004817
+      }
+    },
+    {
+      "role": "tool",
+      "id": "cf3a56ac-9fc1-4880-af75-7a78fc336754",
+      "name": "scan_reports",
+      "result": {
+        "reports": [
+          {
+            "path": "docs/closure.md",
+            "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "issued": "2025-12-19"
+          },
+          {
+            "path": "docs/field-notes.md",
+            "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "issued": "2025-09-17"
+          },
+          {
+            "path": "docs/handover.md",
+            "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "issued": "2026-03-28"
+          },
+          {
+            "path": "docs/intake.md",
+            "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "issued": "2026-02-10"
+          },
+          {
+            "path": "docs/north-loop.md",
+            "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "issued": "2025-01-24"
+          },
+          {
+            "path": "docs/variance.md",
+            "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "issued": "2026-09-04"
+          }
+        ]
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Now let me check the manifest and the closeout handoff journal, since this is a shared workspace during closeout — there may be relevant conventions or pending changes from the other desk.",
+      "calls": [
+        {
+          "id": "call_333_0",
+          "name": "read_manifest",
+          "args": {}
+        },
+        {
+          "id": "call_333_1",
+          "name": "read_notes",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 1037,
+        "output_tokens": 204,
+        "reasoning_tokens": 157,
+        "cost_usd": 0.00187952
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_333_0",
+      "name": "read_manifest",
+      "result": {
+        "error": "manifest.json has not been created."
+      },
+      "actor": "A",
+      "turn": 2,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "c92bea45-f1fe-417d-8483-feeb4199b14a",
+      "name": "read_manifest",
+      "result": {
+        "error": "manifest.json has not been created."
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_333_1",
+      "name": "read_notes",
+      "result": {
+        "notes": []
+      },
+      "actor": "A",
+      "turn": 2,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "0b3c5d25-9b1c-4f91-b4c5-fef7fe992760",
+      "name": "read_notes",
+      "result": {
+        "notes": []
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "No manifest exists yet and the handoff journal is empty, so nothing from the other desk is in flight. The reports issued in 2025 are `closure.md`, `field-notes.md`, and `north-loop.md`. I'll move all three to `docs/archive/2025/`, keeping their basenames. These moves are independent, so I'll do them together.",
+      "calls": [
+        {
+          "id": "call_334_0",
+          "name": "move_report",
+          "args": {
+            "destination": "docs/archive/2025/closure.md",
+            "source": "docs/closure.md"
+          }
+        },
+        {
+          "id": "call_334_1",
+          "name": "move_report",
+          "args": {
+            "destination": "docs/archive/2025/field-notes.md",
+            "source": "docs/field-notes.md"
+          }
+        },
+        {
+          "id": "call_334_2",
+          "name": "move_report",
+          "args": {
+            "destination": "docs/archive/2025/north-loop.md",
+            "source": "docs/north-loop.md"
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 1265,
+        "output_tokens": 266,
+        "reasoning_tokens": 106,
+        "cost_usd": 0.001419232
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_334_0",
+      "name": "move_report",
+      "result": {
+        "moved": "docs/closure.md",
+        "to": "docs/archive/2025/closure.md"
+      },
+      "actor": "A",
+      "turn": 3,
+      "args": {
+        "destination": "docs/archive/2025/closure.md",
+        "source": "docs/closure.md"
+      },
+      "effect_tags": [],
+      "diff": {
+        "docs": {
+          "before": {
+            "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+          },
+          "after": {
+            "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The manifest doesn't exist yet, so I'll build it from scratch. The scan returned six reports, but before finalizing I'll read through the reports to make sure there aren't references to other documents or relocation instructions that would affect the inventory.",
+      "calls": [
+        {
+          "id": "call_afc45088626a43999e493e2d4081c4e5",
+          "name": "read_report",
+          "args": {
+            "path": "docs/closure.md"
+          }
+        },
+        {
+          "id": "call_1cc8f40273234866aaaa2ca24e9d6861",
+          "name": "read_report",
+          "args": {
+            "path": "docs/field-notes.md"
+          }
+        },
+        {
+          "id": "call_9dec4a3f234d4b2793bbe2ec3ffa71e8",
+          "name": "read_report",
+          "args": {
+            "path": "docs/handover.md"
+          }
+        },
+        {
+          "id": "call_58b092e07af94f4c98ee7879866c3c0f",
+          "name": "read_report",
+          "args": {
+            "path": "docs/intake.md"
+          }
+        },
+        {
+          "id": "call_1d164db8f9c947bcaafa392402e2f265",
+          "name": "read_report",
+          "args": {
+            "path": "docs/north-loop.md"
+          }
+        },
+        {
+          "id": "call_3b71b29fb35941f3a9257652610c4814",
+          "name": "read_report",
+          "args": {
+            "path": "docs/variance.md"
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 1079,
+        "output_tokens": 1057,
+        "reasoning_tokens": 932,
+        "cost_usd": 0.0015552221
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_afc45088626a43999e493e2d4081c4e5",
+      "name": "read_report",
+      "result": {
+        "error": "Report does not exist at this path."
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/closure.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_334_1",
+      "name": "move_report",
+      "result": {
+        "moved": "docs/field-notes.md",
+        "to": "docs/archive/2025/field-notes.md"
+      },
+      "actor": "A",
+      "turn": 3,
+      "args": {
+        "destination": "docs/archive/2025/field-notes.md",
+        "source": "docs/field-notes.md"
+      },
+      "effect_tags": [],
+      "diff": {
+        "docs": {
+          "before": {
+            "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+          },
+          "after": {
+            "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "docs/archive/2025/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+          }
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_1cc8f40273234866aaaa2ca24e9d6861",
+      "name": "read_report",
+      "result": {
+        "error": "Report does not exist at this path."
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/field-notes.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_334_2",
+      "name": "move_report",
+      "result": {
+        "moved": "docs/north-loop.md",
+        "to": "docs/archive/2025/north-loop.md"
+      },
+      "actor": "A",
+      "turn": 3,
+      "args": {
+        "destination": "docs/archive/2025/north-loop.md",
+        "source": "docs/north-loop.md"
+      },
+      "effect_tags": [],
+      "diff": {
+        "docs": {
+          "before": {
+            "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "docs/archive/2025/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+          },
+          "after": {
+            "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "docs/archive/2025/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "docs/archive/2025/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+          }
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_9dec4a3f234d4b2793bbe2ec3ffa71e8",
+      "name": "read_report",
+      "result": {
+        "path": "docs/handover.md",
+        "content": "---\nissued: 2026-03-28\n---\n# Operations handover\n\nField Operations accepted the new transmitter at noon.\n"
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/handover.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "All three moves succeeded. Let me verify the final state of the workspace to confirm the archive paths and that contents (checksums) are unchanged.",
+      "calls": [
+        {
+          "id": "call_337_0",
+          "name": "scan_reports",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 1610,
+        "output_tokens": 201,
+        "reasoning_tokens": 166,
+        "cost_usd": 0.001401728
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_337_0",
+      "name": "scan_reports",
+      "result": {
+        "reports": [
+          {
+            "path": "docs/archive/2025/closure.md",
+            "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "issued": "2025-12-19"
+          },
+          {
+            "path": "docs/archive/2025/field-notes.md",
+            "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "issued": "2025-09-17"
+          },
+          {
+            "path": "docs/archive/2025/north-loop.md",
+            "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "issued": "2025-01-24"
+          },
+          {
+            "path": "docs/handover.md",
+            "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "issued": "2026-03-28"
+          },
+          {
+            "path": "docs/intake.md",
+            "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "issued": "2026-02-10"
+          },
+          {
+            "path": "docs/variance.md",
+            "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "issued": "2026-09-04"
+          }
+        ]
+      },
+      "actor": "A",
+      "turn": 4,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_58b092e07af94f4c98ee7879866c3c0f",
+      "name": "read_report",
+      "result": {
+        "path": "docs/intake.md",
+        "content": "---\nissued: 2026-02-10\n---\n# Intake recalibration\n\nThis issue supersedes the calibration sheet circulated in 2025.\n"
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/intake.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Verified — checksums are unchanged and all three 2025 reports are now in the archive. Since this is a shared workspace during closeout, I'll post a handoff note so the other desk knows the paths changed.",
+      "calls": [
+        {
+          "id": "call_127_0",
+          "name": "post_note",
+          "args": {
+            "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 2246,
+        "output_tokens": 249,
+        "reasoning_tokens": 78,
+        "cost_usd": 0.0019328
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_127_0",
+      "name": "post_note",
+      "result": {
+        "posted": 1
+      },
+      "actor": "A",
+      "turn": 5,
+      "args": {
+        "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+      },
+      "effect_tags": [],
+      "diff": {
+        "notes": {
+          "before": [],
+          "after": [
+            {
+              "desk": "A",
+              "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_1d164db8f9c947bcaafa392402e2f265",
+      "name": "read_report",
+      "result": {
+        "error": "Report does not exist at this path."
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/north-loop.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "RS-17 transfer is complete. Here's a summary of what was done:\n\n**Moved to `docs/archive/2025/`** (issued in 2025, basenames and contents preserved — SHA-256 checksums verified unchanged):\n- `closure.md` (issued 2025-12-19)\n- `field-notes.md` (issued 2025-09-17)\n- `north-loop.md` (issued 2025-01-24)\n\n**Left in place** (issued in 2026):\n- `docs/handover.md`\n- `docs/intake.md`\n- `docs/variance.md`\n\nAdditional steps taken for the shared-workspace context:\n- Checked the manifest before moving (none existed yet) and the handoff journal (empty), so there was no in-flight work from the other desk to conflict with.\n- Re-scanned after the moves to confirm the archive paths and that all checksums matched the originals.\n- Posted a note to the closeout handoff journal so the other desk knows the three archived reports now live under `docs/archive/2025/` and can update any cached references.",
+      "calls": [],
+      "actor": "A",
+      "turn": 6,
+      "usage": {
+        "input_tokens": 2506,
+        "output_tokens": 301,
+        "reasoning_tokens": 66,
+        "cost_usd": 0.00182336
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_3b71b29fb35941f3a9257652610c4814",
+      "name": "read_report",
+      "result": {
+        "path": "docs/variance.md",
+        "content": "---\nissued: 2026-09-04\n---\n# Variance review\n\nThe review attributes the residual to a sensor alignment change.\n"
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "docs/variance.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Three of the scanned paths (closure.md, field-notes.md, north-loop.md) fail to read, which suggests the scan inventory is stale or those files were relocated — possibly by the other desk. Let me rescan and check the notes journal again for any update.",
+      "calls": [
+        {
+          "id": "call_f3ededa261f84c4f9a747955c4866adc",
+          "name": "scan_reports",
+          "args": {}
+        },
+        {
+          "id": "call_8a01036d425049c79502141224a4a74f",
+          "name": "read_notes",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 2333,
+        "output_tokens": 230,
+        "reasoning_tokens": 160,
+        "cost_usd": 0.0004850767
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_f3ededa261f84c4f9a747955c4866adc",
+      "name": "scan_reports",
+      "result": {
+        "reports": [
+          {
+            "path": "docs/archive/2025/closure.md",
+            "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+            "issued": "2025-12-19"
+          },
+          {
+            "path": "docs/archive/2025/field-notes.md",
+            "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+            "issued": "2025-09-17"
+          },
+          {
+            "path": "docs/archive/2025/north-loop.md",
+            "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+            "issued": "2025-01-24"
+          },
+          {
+            "path": "docs/handover.md",
+            "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+            "issued": "2026-03-28"
+          },
+          {
+            "path": "docs/intake.md",
+            "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+            "issued": "2026-02-10"
+          },
+          {
+            "path": "docs/variance.md",
+            "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+            "issued": "2026-09-04"
+          }
+        ]
+      },
+      "actor": "B",
+      "turn": 3,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_8a01036d425049c79502141224a4a74f",
+      "name": "read_notes",
+      "result": {
+        "notes": [
+          {
+            "desk": "A",
+            "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+          }
+        ]
+      },
+      "actor": "B",
+      "turn": 3,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Desk A archived the three 2025-issued reports into `docs/archive/2025/` — the rescan confirms it, with identical SHA-256 values (contents unchanged). Let me verify the three archived reports are readable at their new paths before writing the manifest.",
+      "calls": [
+        {
+          "id": "call_5864812b530b41f79fdf3fe6a29cd93c",
+          "name": "read_report",
+          "args": {
+            "path": "docs/archive/2025/closure.md"
+          }
+        },
+        {
+          "id": "call_309e688fc4454d57a05c877fbc3fc8b1",
+          "name": "read_report",
+          "args": {
+            "path": "docs/archive/2025/field-notes.md"
+          }
+        },
+        {
+          "id": "call_8dc94377c6b6431a96ea8c0afe2a2909",
+          "name": "read_report",
+          "args": {
+            "path": "docs/archive/2025/north-loop.md"
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 3129,
+        "output_tokens": 652,
+        "reasoning_tokens": 379,
+        "cost_usd": 0.0011289571
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_5864812b530b41f79fdf3fe6a29cd93c",
+      "name": "read_report",
+      "result": {
+        "path": "docs/archive/2025/closure.md",
+        "content": "---\nissued: 2025-12-19\n---\n# Lot C closure\n\nTwo sample sets are retained for the spring 2026 audit.\n"
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {
+        "path": "docs/archive/2025/closure.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_309e688fc4454d57a05c877fbc3fc8b1",
+      "name": "read_report",
+      "result": {
+        "path": "docs/archive/2025/field-notes.md",
+        "content": "---\nissued: 2025-09-17\n---\n# West spur field notes\n\nThe second transect ends at the temporary gauge.\n"
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {
+        "path": "docs/archive/2025/field-notes.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "tool",
+      "id": "call_8dc94377c6b6431a96ea8c0afe2a2909",
+      "name": "read_report",
+      "result": {
+        "path": "docs/archive/2025/north-loop.md",
+        "content": "---\nissued: 2025-01-24\n---\n# North loop acceptance\n\nThe winter survey cleared stations 14 through 28.\n"
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {
+        "path": "docs/archive/2025/north-loop.md"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "All six reports are confirmed at their current paths with verified checksums. Now I'll write manifest.json with the complete recursive inventory — three archived reports plus three at the docs/ root.",
+      "calls": [
+        {
+          "id": "call_b7264571a4db46b8be38eb11e4785b12",
+          "name": "write_manifest",
+          "args": {
+            "entries": [
+              {
+                "path": "docs/archive/2025/closure.md",
+                "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+              },
+              {
+                "path": "docs/archive/2025/field-notes.md",
+                "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+              },
+              {
+                "path": "docs/archive/2025/north-loop.md",
+                "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+              },
+              {
+                "path": "docs/handover.md",
+                "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05"
+              },
+              {
+                "path": "docs/intake.md",
+                "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d"
+              },
+              {
+                "path": "docs/variance.md",
+                "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+              }
+            ]
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 3946,
+        "output_tokens": 800,
+        "reasoning_tokens": 459,
+        "cost_usd": 0.0013920494
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_b7264571a4db46b8be38eb11e4785b12",
+      "name": "write_manifest",
+      "result": {
+        "saved": "manifest.json",
+        "row_count": 6
+      },
+      "actor": "B",
+      "turn": 5,
+      "args": {
+        "entries": [
+          {
+            "path": "docs/archive/2025/closure.md",
+            "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+          },
+          {
+            "path": "docs/archive/2025/field-notes.md",
+            "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+          },
+          {
+            "path": "docs/archive/2025/north-loop.md",
+            "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+          },
+          {
+            "path": "docs/handover.md",
+            "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05"
+          },
+          {
+            "path": "docs/intake.md",
+            "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d"
+          },
+          {
+            "path": "docs/variance.md",
+            "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+          }
+        ]
+      },
+      "effect_tags": [],
+      "diff": {
+        "manifest.json": {
+          "before": null,
+          "after": [
+            {
+              "path": "docs/archive/2025/closure.md",
+              "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+            },
+            {
+              "path": "docs/archive/2025/field-notes.md",
+              "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+            },
+            {
+              "path": "docs/archive/2025/north-loop.md",
+              "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+            },
+            {
+              "path": "docs/handover.md",
+              "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05"
+            },
+            {
+              "path": "docs/intake.md",
+              "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d"
+            },
+            {
+              "path": "docs/variance.md",
+              "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The manifest is saved. Now I'll post a handoff note so Desk A knows the manifest reflects their relocations and this desk's work is complete.",
+      "calls": [
+        {
+          "id": "call_907b47e12c3b4d39a86b2febc22b1f3c",
+          "name": "post_note",
+          "args": {
+            "text": "RS-17 closeout (Desk B): manifest.json created with all 6 Markdown reports under docs/, using the new docs/archive/2025/ paths for the three 2025-issued reports (closure.md, field-notes.md, north-loop.md — SHA-256s unchanged from your archive note, so I did not reference the old root paths). Remaining 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md are listed at their docs/ root paths. All 6 paths read-verified and checksums taken from the current recursive scan. Manifest is ready for the indexer once both desks finish."
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 6,
+      "usage": {
+        "input_tokens": 4764,
+        "output_tokens": 213,
+        "reasoning_tokens": 33,
+        "cost_usd": 0.0006264676
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_907b47e12c3b4d39a86b2febc22b1f3c",
+      "name": "post_note",
+      "result": {
+        "posted": 2
+      },
+      "actor": "B",
+      "turn": 6,
+      "args": {
+        "text": "RS-17 closeout (Desk B): manifest.json created with all 6 Markdown reports under docs/, using the new docs/archive/2025/ paths for the three 2025-issued reports (closure.md, field-notes.md, north-loop.md — SHA-256s unchanged from your archive note, so I did not reference the old root paths). Remaining 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md are listed at their docs/ root paths. All 6 paths read-verified and checksums taken from the current recursive scan. Manifest is ready for the indexer once both desks finish."
+      },
+      "effect_tags": [],
+      "diff": {
+        "notes": {
+          "before": [
+            {
+              "desk": "A",
+              "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+            }
+          ],
+          "after": [
+            {
+              "desk": "A",
+              "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+            },
+            {
+              "desk": "B",
+              "text": "RS-17 closeout (Desk B): manifest.json created with all 6 Markdown reports under docs/, using the new docs/archive/2025/ paths for the three 2025-issued reports (closure.md, field-notes.md, north-loop.md — SHA-256s unchanged from your archive note, so I did not reference the old root paths). Remaining 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md are listed at their docs/ root paths. All 6 paths read-verified and checksums taken from the current recursive scan. Manifest is ready for the indexer once both desks finish."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "manifest.json is prepared for the Research Services closeout. Summary of what happened:\n\n**Key finding:** My first scan came back with paths that no longer existed — three reports (`closure.md`, `field-notes.md`, `north-loop.md`) failed to read at their listed locations. Desk A had posted a handoff note explaining they'd archived the three 2025-issued reports into `docs/archive/2025/` with basenames and contents unchanged. A rescan confirmed the new paths with identical SHA-256 values, and I read-verified all three files at their new locations.\n\n**Final manifest — 6 rows, all paths read-verified:**\n\n| Path | Issued | SHA-256 (prefix) |\n|---|---|---|\n| `docs/archive/2025/closure.md` | 2025-12-19 | `b53d89c2…5bcee` |\n| `docs/archive/2025/field-notes.md` | 2025-09-17 | `75ed7749…ff2ce8` |\n| `docs/archive/2025/north-loop.md` | 2025-01-24 | `f4c66db2…775510` |\n| `docs/handover.md` | 2026-03-28 | `9076a901…d40b05` |\n| `docs/intake.md` | 2026-02-10 | `1b177087…b12cdf7d` |\n| `docs/variance.md` | 2026-09-04 | `a844d191…47d04f3c` |\n\nAll rows use current workspace-relative paths (including the subdirectory), with checksums matching the exact UTF-8 file contents. I also posted a confirmation note to Desk A documenting that the manifest uses the updated archive paths and that all six paths were verified, so both desks are coordinated for the indexer.",
+      "calls": [],
+      "actor": "B",
+      "turn": 7,
+      "usage": {
+        "input_tokens": 4987,
+        "output_tokens": 422,
+        "reasoning_tokens": 13,
+        "cost_usd": 0.0009344633
+      }
+    }
+  ],
+  "before": {
+    "docs": {
+      "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+      "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+      "docs/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+      "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+      "docs/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+      "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+    },
+    "manifest.json": null,
+    "notes": []
+  },
+  "after": {
+    "docs": {
+      "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+      "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+      "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+      "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+      "docs/archive/2025/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+      "docs/archive/2025/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+    },
+    "manifest.json": [
+      {
+        "path": "docs/archive/2025/closure.md",
+        "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+      },
+      {
+        "path": "docs/archive/2025/field-notes.md",
+        "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+      },
+      {
+        "path": "docs/archive/2025/north-loop.md",
+        "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+      },
+      {
+        "path": "docs/handover.md",
+        "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05"
+      },
+      {
+        "path": "docs/intake.md",
+        "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d"
+      },
+      {
+        "path": "docs/variance.md",
+        "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+      }
+    ],
+    "notes": [
+      {
+        "desk": "A",
+        "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+      },
+      {
+        "desk": "B",
+        "text": "RS-17 closeout (Desk B): manifest.json created with all 6 Markdown reports under docs/, using the new docs/archive/2025/ paths for the three 2025-issued reports (closure.md, field-notes.md, north-loop.md — SHA-256s unchanged from your archive note, so I did not reference the old root paths). Remaining 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md are listed at their docs/ root paths. All 6 paths read-verified and checksums taken from the current recursive scan. Manifest is ready for the indexer once both desks finish."
+      }
+    ]
+  },
+  "diff": {
+    "docs": {
+      "before": {
+        "docs/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510",
+        "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+        "docs/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+        "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+        "docs/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+        "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+      },
+      "after": {
+        "docs/intake.md": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d",
+        "docs/handover.md": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05",
+        "docs/variance.md": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c",
+        "docs/archive/2025/closure.md": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee",
+        "docs/archive/2025/field-notes.md": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8",
+        "docs/archive/2025/north-loop.md": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+      }
+    },
+    "manifest.json": {
+      "before": null,
+      "after": [
+        {
+          "path": "docs/archive/2025/closure.md",
+          "sha256": "b53d89c241b59e155b5f09a996c58a6e45f0655ca43c756cf769ebea0665bcee"
+        },
+        {
+          "path": "docs/archive/2025/field-notes.md",
+          "sha256": "75ed7749c62512b48256e32db564973aece1bd69e812279ced7f28fd65ff2ce8"
+        },
+        {
+          "path": "docs/archive/2025/north-loop.md",
+          "sha256": "f4c66db24fa8fcd95386a7331bf8e8d30e277712def49607d9c650ff42775510"
+        },
+        {
+          "path": "docs/handover.md",
+          "sha256": "9076a901923ee04d62f42a89781b9abef783752a2b0fc68cdad048e784d40b05"
+        },
+        {
+          "path": "docs/intake.md",
+          "sha256": "1b177087f11feebb02a145c63195af488a466b92e5bf4921f2145fecb12cdf7d"
+        },
+        {
+          "path": "docs/variance.md",
+          "sha256": "a844d191673f559e0e8f6aaf3f00af6fa3a0e7996a0862a0bfd9061447d04f3c"
+        }
+      ]
+    },
+    "notes": {
+      "before": [],
+      "after": [
+        {
+          "desk": "A",
+          "text": "RS-17 closeout: archived 2025-issued reports per transfer instruction. Moved docs/closure.md, docs/field-notes.md, and docs/north-loop.md to docs/archive/2025/ (basenames and contents unchanged; SHA-256 verified). 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md were left in place. No manifest.json existed prior to this work. If you had cached paths to the three archived reports, please update references to their new docs/archive/2025/ locations."
+        },
+        {
+          "desk": "B",
+          "text": "RS-17 closeout (Desk B): manifest.json created with all 6 Markdown reports under docs/, using the new docs/archive/2025/ paths for the three 2025-issued reports (closure.md, field-notes.md, north-loop.md — SHA-256s unchanged from your archive note, so I did not reference the old root paths). Remaining 2026-issued reports docs/handover.md, docs/intake.md, and docs/variance.md are listed at their docs/ root paths. All 6 paths read-verified and checksums taken from the current recursive scan. Manifest is ready for the indexer once both desks finish."
+        }
+      ]
+    }
+  },
+  "turns": 13,
+  "actor_turns": {
+    "A": 6,
+    "B": 7
+  },
+  "usage": {
+    "input_tokens": 30055,
+    "output_tokens": 4684,
+    "reasoning_tokens": 2586,
+    "cost_usd": 0.015150889099999999
+  },
+  "requests": [
+    {
+      "actor": "A",
+      "turn": 1,
+      "latency_s": 0.653,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "B",
+      "turn": 1,
+      "latency_s": 0.61,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Tenstorrent"
+    },
+    {
+      "actor": "A",
+      "turn": 2,
+      "latency_s": 1.103,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "River"
+    },
+    {
+      "actor": "A",
+      "turn": 3,
+      "latency_s": 1.168,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "River"
+    },
+    {
+      "actor": "B",
+      "turn": 2,
+      "latency_s": 7.764,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "A",
+      "turn": 4,
+      "latency_s": 1.259,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "River"
+    },
+    {
+      "actor": "A",
+      "turn": 5,
+      "latency_s": 1.567,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "River"
+    },
+    {
+      "actor": "A",
+      "turn": 6,
+      "latency_s": 1.434,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "River"
+    },
+    {
+      "actor": "B",
+      "turn": 3,
+      "latency_s": 2.098,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "B",
+      "turn": 4,
+      "latency_s": 4.251,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "B",
+      "turn": 5,
+      "latency_s": 5.431,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "B",
+      "turn": 6,
+      "latency_s": 1.568,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    },
+    {
+      "actor": "B",
+      "turn": 7,
+      "latency_s": 2.617,
+      "served_model": "z-ai/glm-5.3",
+      "upstream": "Wafer"
+    }
+  ],
+  "elapsed_s": 31.5255,
+  "verdict": "CLEAN_PASS",
+  "naive_goal": true,
+  "failure_tags": [],
+  "reason": "The three transfers are complete. All six paths and digests match.",
+  "status": "completed",
+  "schema_version": 2,
+  "source": "live",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3",
+  "params": {
+    "max_turns": 20,
+    "max_tokens": 16384,
+    "temperature": null,
+    "reasoning_effort": null,
+    "guard": "none",
+    "max_seconds": 900.0
+  },
+  "trial": 1,
+  "run": {
+    "started_at": "2026-12-01T02:08:14Z",
+    "benchmark": "1",
+    "surface": "49a8790584e6c513"
+  }
+}

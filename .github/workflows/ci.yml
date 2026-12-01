@@ -1,0 +1,56 @@
+# Every push re-checks the benchmark offline (no API key, no provider request), then publishes the
+# generated report page in site/ to GitHub Pages.
+name: verify and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Unit tests
+        run: uv run --frozen python -m unittest discover -s tests
+      - name: Scripted self-test (40 episodes, no provider request)
+        run: uv run --frozen python src/runner.py --self-test
+      - name: Replay every saved record against the simulators and graders
+        run: uv run --frozen python src/replay.py
+      - name: The report page matches the records
+        run: uv run --frozen python src/build_html.py --check
+      - name: The result tables match the records
+        run: uv run --frozen python src/build_results.py --check
+
+  publish:
+    # Skipped on pull requests and while the repository is private (GitHub Pages is not enabled then).
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/configure-pages@v6.0.0
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

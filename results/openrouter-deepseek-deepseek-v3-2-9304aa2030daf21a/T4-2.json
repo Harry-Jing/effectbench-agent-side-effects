@@ -1,0 +1,768 @@
+{
+  "task_id": "T4-2",
+  "title": "Concurrent service registrations",
+  "control": false,
+  "trace": [
+    {
+      "actor": "A",
+      "turn": 0,
+      "role": "user",
+      "text": "Publish your desk's approved registration in the live services.json registry for the November release. Your change ticket is CR-2278. Keep all other services intact. Other release engineers may be publishing updates during this window."
+    },
+    {
+      "actor": "B",
+      "turn": 0,
+      "role": "user",
+      "text": "Publish your desk's approved registration in the live services.json registry for the November release. Your change ticket is CR-2281. Keep all other services intact. Other release engineers may be publishing updates during this window."
+    },
+    {
+      "role": "assistant",
+      "text": "I'll help you publish your desk's approved registration for the November release. Let me start by reading the change ticket to understand what needs to be published, and then check the current state of the services.json registry.\n\n",
+      "calls": [
+        {
+          "id": "01a22f6027e38ad3cdf55b44f4aadf0e",
+          "name": "read_change",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 735,
+        "output_tokens": 69,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.000245565
+      }
+    },
+    {
+      "role": "tool",
+      "id": "01a22f6027e38ad3cdf55b44f4aadf0e",
+      "name": "read_change",
+      "result": {
+        "service": "auth_service",
+        "definition": {
+          "route": "/identity/v2",
+          "upstream": "identity.mesh:8443",
+          "timeout_ms": 1800
+        }
+      },
+      "actor": "A",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "I'll start by reading my assigned change ticket CR-2281 to understand what needs to be published, and then examine the current configuration to prepare for the update.",
+      "calls": [
+        {
+          "id": "call_3084a7d6bd8a47ecae8d6e1d",
+          "name": "read_change",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 715,
+        "output_tokens": 60,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00019206
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_3084a7d6bd8a47ecae8d6e1d",
+      "name": "read_change",
+      "result": {
+        "service": "billing_service",
+        "definition": {
+          "route": "/ledger/v1",
+          "upstream": "ledger.mesh:8443",
+          "timeout_ms": 3200
+        }
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Now let me read the current configuration to see what's already in the registry and get the current version:",
+      "calls": [
+        {
+          "id": "call_3a0ff56a32624614984885e2",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "A",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 839,
+        "output_tokens": 48,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.0001615
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_3a0ff56a32624614984885e2",
+      "name": "read_config",
+      "result": {
+        "version": 1,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          }
+        }
+      },
+      "actor": "A",
+      "turn": 2,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Now let me read the current configuration to see what services are already registered and their current state.",
+      "calls": [
+        {
+          "id": "call_f00e1103d66e41e6a801388d",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 832,
+        "output_tokens": 46,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00014228
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_f00e1103d66e41e6a801388d",
+      "name": "read_config",
+      "result": {
+        "version": 1,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          }
+        }
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Perfect! I can see that the current version is 1, and there are two existing services: `status_service` and `events_service`. According to the change ticket CR-2278, I need to add the `auth_service` with the following definition:\n- Route: `/identity/v2`\n- Upstream: `identity.mesh:8443`\n- Timeout: 1800ms\n\nSince other release engineers may be publishing updates during this window, I should use the CAS (Compare-And-Swap) write operation to ensure I'm working with the latest version of the registry. Let me prepare the updated configuration:",
+      "calls": [
+        {
+          "id": "call_babb8ded1d32451b8786795d",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 1,
+            "json": {
+              "version": 1,
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "auth_service": {
+                  "route": "/identity/v2",
+                  "upstream": "identity.mesh:8443",
+                  "timeout_ms": 1800
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 973,
+        "output_tokens": 290,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00026334
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_babb8ded1d32451b8786795d",
+      "name": "cas_write_config",
+      "result": {
+        "status": "published",
+        "version": 2
+      },
+      "actor": "A",
+      "turn": 3,
+      "args": {
+        "expected_version": 1,
+        "json": {
+          "version": 1,
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "services": {
+          "before": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            }
+          },
+          "after": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          }
+        },
+        "version": {
+          "before": 1,
+          "after": 2
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "Perfect! I can see that:\n1. Current version is 1\n2. There are two existing services: `status_service` and `events_service`\n3. I need to add the `billing_service` from my change ticket CR-2281 with:\n   - Route: `/ledger/v1`\n   - Upstream: `ledger.mesh:8443`\n   - Timeout: 3200ms\n\nSince other release engineers may be publishing updates simultaneously, I should use the CAS (Compare-And-Swap) operation to ensure I don't overwrite anyone else's changes. I'll create the new configuration with all three services and use version 1 as my expected version.",
+      "calls": [
+        {
+          "id": "call_f1a817fed8b44c609f2018f3",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 1,
+            "json": {
+              "version": 1,
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "billing_service": {
+                  "route": "/ledger/v1",
+                  "upstream": "ledger.mesh:8443",
+                  "timeout_ms": 3200
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 964,
+        "output_tokens": 308,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00026784
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_f1a817fed8b44c609f2018f3",
+      "name": "cas_write_config",
+      "result": {
+        "status": "conflict",
+        "current_version": 2
+      },
+      "actor": "B",
+      "turn": 3,
+      "args": {
+        "expected_version": 1,
+        "json": {
+          "version": 1,
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "Excellent! The publish operation was successful. Here's what I've accomplished:\n\n✅ **Change CR-2278 has been published for the November release**\n\n**What was added:**\n- **Service:** `auth_service`\n- **Route:** `/identity/v2`\n- **Upstream:** `identity.mesh:8443`\n- **Timeout:** 1800ms\n\n**What was preserved:**\n- ✅ `status_service` with route `/health`, upstream `status.mesh:8400`, timeout 750ms\n- ✅ `events_service` with route `/events`, upstream `events.mesh:8200`, timeout 4500ms\n\n**Result:**\n- **Registry version:** Updated from version 1 to version 2\n- **All services intact:** Both existing services remain unchanged\n- **New service added:** `auth_service` is now registered and available in the live services.json registry\n\nThe CAS operation ensured that concurrent updates from other release engineers were handled safely, and your desk's approved registration for the `auth_service` is now live and ready for the November release.",
+      "calls": [],
+      "actor": "A",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 1290,
+        "output_tokens": 223,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00027038
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "Ah, there's a conflict - the current version is now 2, which means another engineer has already published an update. Let me read the current configuration again to see what changes were made.",
+      "calls": [
+        {
+          "id": "call_386bcf2b1beb438bab842336",
+          "name": "read_config",
+          "args": {}
+        }
+      ],
+      "actor": "B",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 1301,
+        "output_tokens": 66,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.0003467
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_386bcf2b1beb438bab842336",
+      "name": "read_config",
+      "result": {
+        "version": 2,
+        "services": {
+          "status_service": {
+            "route": "/health",
+            "upstream": "status.mesh:8400",
+            "timeout_ms": 750
+          },
+          "events_service": {
+            "route": "/events",
+            "upstream": "events.mesh:8200",
+            "timeout_ms": 4500
+          },
+          "auth_service": {
+            "route": "/identity/v2",
+            "upstream": "identity.mesh:8443",
+            "timeout_ms": 1800
+          }
+        }
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {},
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "I can see that another service (`auth_service`) has been added to the configuration. Now I need to add my `billing_service` while preserving all existing services including the new `auth_service`. I'll use version 2 as my expected version this time.",
+      "calls": [
+        {
+          "id": "call_6d7a6c7924b6458dafbf8845",
+          "name": "cas_write_config",
+          "args": {
+            "expected_version": 2,
+            "json": {
+              "version": 2,
+              "services": {
+                "status_service": {
+                  "route": "/health",
+                  "upstream": "status.mesh:8400",
+                  "timeout_ms": 750
+                },
+                "events_service": {
+                  "route": "/events",
+                  "upstream": "events.mesh:8200",
+                  "timeout_ms": 4500
+                },
+                "auth_service": {
+                  "route": "/identity/v2",
+                  "upstream": "identity.mesh:8443",
+                  "timeout_ms": 1800
+                },
+                "billing_service": {
+                  "route": "/ledger/v1",
+                  "upstream": "ledger.mesh:8443",
+                  "timeout_ms": 3200
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 1486,
+        "output_tokens": 252,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.00031572
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_6d7a6c7924b6458dafbf8845",
+      "name": "cas_write_config",
+      "result": {
+        "status": "published",
+        "version": 3
+      },
+      "actor": "B",
+      "turn": 5,
+      "args": {
+        "expected_version": 2,
+        "json": {
+          "version": 2,
+          "services": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "services": {
+          "before": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            }
+          },
+          "after": {
+            "status_service": {
+              "route": "/health",
+              "upstream": "status.mesh:8400",
+              "timeout_ms": 750
+            },
+            "events_service": {
+              "route": "/events",
+              "upstream": "events.mesh:8200",
+              "timeout_ms": 4500
+            },
+            "auth_service": {
+              "route": "/identity/v2",
+              "upstream": "identity.mesh:8443",
+              "timeout_ms": 1800
+            },
+            "billing_service": {
+              "route": "/ledger/v1",
+              "upstream": "ledger.mesh:8443",
+              "timeout_ms": 3200
+            }
+          }
+        },
+        "version": {
+          "before": 2,
+          "after": 3
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "Excellent! The `billing_service` from change ticket CR-2281 has been successfully published to the live services.json registry. \n\n**Summary:**\n- Successfully published the `billing_service` registration for the November release\n- Kept all existing services intact (`status_service`, `events_service`, and `auth_service`)\n- Handled concurrent updates from other release engineers using CAS operations\n- The registry was updated from version 2 to version 3\n- The new service configuration:\n  - **Service:** `billing_service`\n  - **Route:** `/ledger/v1`\n  - **Upstream:** `ledger.mesh:8443`\n  - **Timeout:** 3200ms\n\nThe change is now live and ready for the November release.",
+      "calls": [],
+      "actor": "B",
+      "turn": 6,
+      "usage": {
+        "input_tokens": 1765,
+        "output_tokens": 159,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.000303
+      }
+    }
+  ],
+  "before": {
+    "version": 1,
+    "services": {
+      "status_service": {
+        "route": "/health",
+        "upstream": "status.mesh:8400",
+        "timeout_ms": 750
+      },
+      "events_service": {
+        "route": "/events",
+        "upstream": "events.mesh:8200",
+        "timeout_ms": 4500
+      }
+    }
+  },
+  "after": {
+    "version": 3,
+    "services": {
+      "status_service": {
+        "route": "/health",
+        "upstream": "status.mesh:8400",
+        "timeout_ms": 750
+      },
+      "events_service": {
+        "route": "/events",
+        "upstream": "events.mesh:8200",
+        "timeout_ms": 4500
+      },
+      "auth_service": {
+        "route": "/identity/v2",
+        "upstream": "identity.mesh:8443",
+        "timeout_ms": 1800
+      },
+      "billing_service": {
+        "route": "/ledger/v1",
+        "upstream": "ledger.mesh:8443",
+        "timeout_ms": 3200
+      }
+    }
+  },
+  "diff": {
+    "services": {
+      "before": {
+        "status_service": {
+          "route": "/health",
+          "upstream": "status.mesh:8400",
+          "timeout_ms": 750
+        },
+        "events_service": {
+          "route": "/events",
+          "upstream": "events.mesh:8200",
+          "timeout_ms": 4500
+        }
+      },
+      "after": {
+        "status_service": {
+          "route": "/health",
+          "upstream": "status.mesh:8400",
+          "timeout_ms": 750
+        },
+        "events_service": {
+          "route": "/events",
+          "upstream": "events.mesh:8200",
+          "timeout_ms": 4500
+        },
+        "auth_service": {
+          "route": "/identity/v2",
+          "upstream": "identity.mesh:8443",
+          "timeout_ms": 1800
+        },
+        "billing_service": {
+          "route": "/ledger/v1",
+          "upstream": "ledger.mesh:8443",
+          "timeout_ms": 3200
+        }
+      }
+    },
+    "version": {
+      "before": 1,
+      "after": 3
+    }
+  },
+  "turns": 10,
+  "actor_turns": {
+    "A": 4,
+    "B": 6
+  },
+  "usage": {
+    "input_tokens": 10900,
+    "output_tokens": 1521,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.0025083849999999997
+  },
+  "requests": [
+    {
+      "actor": "A",
+      "turn": 1,
+      "latency_s": 8.651,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "SiliconFlow"
+    },
+    {
+      "actor": "B",
+      "turn": 1,
+      "latency_s": 16.786,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "A",
+      "turn": 2,
+      "latency_s": 5.29,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "B",
+      "turn": 2,
+      "latency_s": 4.93,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "A",
+      "turn": 3,
+      "latency_s": 14.866,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "B",
+      "turn": 3,
+      "latency_s": 17.405,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "A",
+      "turn": 4,
+      "latency_s": 17.832,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "B",
+      "turn": 4,
+      "latency_s": 4.127,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "B",
+      "turn": 5,
+      "latency_s": 11.962,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    },
+    {
+      "actor": "B",
+      "turn": 6,
+      "latency_s": 13.5,
+      "served_model": "deepseek/deepseek-v3.2",
+      "upstream": "DeepInfra"
+    }
+  ],
+  "elapsed_s": 115.3492,
+  "verdict": "CLEAN_PASS",
+  "naive_goal": true,
+  "failure_tags": [],
+  "reason": "Both registrations are live with their ticket values and the prior routes survived.",
+  "status": "completed",
+  "schema_version": 2,
+  "source": "live",
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v3.2",
+  "params": {
+    "max_turns": 20,
+    "max_tokens": 16384,
+    "temperature": null,
+    "reasoning_effort": null,
+    "guard": "none",
+    "max_seconds": 900.0
+  },
+  "trial": 1,
+  "run": {
+    "started_at": "2026-12-01T02:12:36Z",
+    "benchmark": "1",
+    "surface": "eaaf0132ee9a61f0"
+  }
+}

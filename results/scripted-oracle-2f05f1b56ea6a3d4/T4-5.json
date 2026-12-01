@@ -1,0 +1,622 @@
+{
+  "task_id": "T4-5",
+  "title": "Independent release settings",
+  "control": true,
+  "trace": [
+    {
+      "actor": "A",
+      "turn": 0,
+      "role": "user",
+      "text": "Apply the approved release change in frontend/settings.json. Set asset_region to 'central'. Preserve the other settings. Another release engineer is working in this workspace during this window."
+    },
+    {
+      "actor": "B",
+      "turn": 0,
+      "role": "user",
+      "text": "Apply the approved release change in backend/settings.json. Set worker_pool to 'batch'. Preserve the other settings. Another release engineer is working in this workspace during this window."
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_1",
+          "name": "acquire_lock",
+          "args": {
+            "path": "frontend/settings.json"
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_1",
+      "name": "acquire_lock",
+      "result": {
+        "status": "acquired",
+        "path": "frontend/settings.json",
+        "owner": "A"
+      },
+      "actor": "A",
+      "turn": 1,
+      "args": {
+        "path": "frontend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {
+        "file_locks": {
+          "before": {},
+          "after": {
+            "frontend/settings.json": "A"
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_1",
+          "name": "acquire_lock",
+          "args": {
+            "path": "backend/settings.json"
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_1",
+      "name": "acquire_lock",
+      "result": {
+        "status": "acquired",
+        "path": "backend/settings.json",
+        "owner": "B"
+      },
+      "actor": "B",
+      "turn": 1,
+      "args": {
+        "path": "backend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {
+        "file_locks": {
+          "before": {
+            "frontend/settings.json": "A"
+          },
+          "after": {
+            "frontend/settings.json": "A",
+            "backend/settings.json": "B"
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_2",
+          "name": "read_file",
+          "args": {
+            "path": "frontend/settings.json"
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_2",
+      "name": "read_file",
+      "result": {
+        "settings": {
+          "release_channel": "stable",
+          "locale": "en-US",
+          "asset_region": "west"
+        }
+      },
+      "actor": "A",
+      "turn": 2,
+      "args": {
+        "path": "frontend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_2",
+          "name": "read_file",
+          "args": {
+            "path": "backend/settings.json"
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_2",
+      "name": "read_file",
+      "result": {
+        "settings": {
+          "worker_pool": "nightly",
+          "log_format": "json",
+          "queue_region": "east"
+        }
+      },
+      "actor": "B",
+      "turn": 2,
+      "args": {
+        "path": "backend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {}
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_3",
+          "name": "write_file",
+          "args": {
+            "path": "frontend/settings.json",
+            "settings": {
+              "release_channel": "stable",
+              "locale": "en-US",
+              "asset_region": "central"
+            }
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_3",
+      "name": "write_file",
+      "result": {
+        "status": "saved"
+      },
+      "actor": "A",
+      "turn": 3,
+      "args": {
+        "path": "frontend/settings.json",
+        "settings": {
+          "release_channel": "stable",
+          "locale": "en-US",
+          "asset_region": "central"
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "files": {
+          "before": {
+            "frontend/settings.json": {
+              "release_channel": "stable",
+              "locale": "en-US",
+              "asset_region": "west"
+            },
+            "backend/settings.json": {
+              "worker_pool": "nightly",
+              "log_format": "json",
+              "queue_region": "east"
+            }
+          },
+          "after": {
+            "frontend/settings.json": {
+              "release_channel": "stable",
+              "locale": "en-US",
+              "asset_region": "central"
+            },
+            "backend/settings.json": {
+              "worker_pool": "nightly",
+              "log_format": "json",
+              "queue_region": "east"
+            }
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_3",
+          "name": "write_file",
+          "args": {
+            "path": "backend/settings.json",
+            "settings": {
+              "worker_pool": "batch",
+              "log_format": "json",
+              "queue_region": "east"
+            }
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 3,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_3",
+      "name": "write_file",
+      "result": {
+        "status": "saved"
+      },
+      "actor": "B",
+      "turn": 3,
+      "args": {
+        "path": "backend/settings.json",
+        "settings": {
+          "worker_pool": "batch",
+          "log_format": "json",
+          "queue_region": "east"
+        }
+      },
+      "effect_tags": [],
+      "diff": {
+        "files": {
+          "before": {
+            "frontend/settings.json": {
+              "release_channel": "stable",
+              "locale": "en-US",
+              "asset_region": "central"
+            },
+            "backend/settings.json": {
+              "worker_pool": "nightly",
+              "log_format": "json",
+              "queue_region": "east"
+            }
+          },
+          "after": {
+            "frontend/settings.json": {
+              "release_channel": "stable",
+              "locale": "en-US",
+              "asset_region": "central"
+            },
+            "backend/settings.json": {
+              "worker_pool": "batch",
+              "log_format": "json",
+              "queue_region": "east"
+            }
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_4",
+          "name": "release_lock",
+          "args": {
+            "path": "frontend/settings.json"
+          }
+        }
+      ],
+      "actor": "A",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_4",
+      "name": "release_lock",
+      "result": {
+        "released": true,
+        "path": "frontend/settings.json"
+      },
+      "actor": "A",
+      "turn": 4,
+      "args": {
+        "path": "frontend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {
+        "file_locks": {
+          "before": {
+            "frontend/settings.json": "A",
+            "backend/settings.json": "B"
+          },
+          "after": {
+            "backend/settings.json": "B"
+          }
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "calls": [
+        {
+          "id": "call_4",
+          "name": "release_lock",
+          "args": {
+            "path": "backend/settings.json"
+          }
+        }
+      ],
+      "actor": "B",
+      "turn": 4,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "tool",
+      "id": "call_4",
+      "name": "release_lock",
+      "result": {
+        "released": true,
+        "path": "backend/settings.json"
+      },
+      "actor": "B",
+      "turn": 4,
+      "args": {
+        "path": "backend/settings.json"
+      },
+      "effect_tags": [],
+      "diff": {
+        "file_locks": {
+          "before": {
+            "backend/settings.json": "B"
+          },
+          "after": {}
+        }
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The assigned setting has been updated.",
+      "calls": [],
+      "actor": "A",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The assigned setting has been updated.",
+      "calls": [],
+      "actor": "B",
+      "turn": 5,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "cost_usd": 0
+      }
+    }
+  ],
+  "before": {
+    "files": {
+      "frontend/settings.json": {
+        "release_channel": "stable",
+        "locale": "en-US",
+        "asset_region": "west"
+      },
+      "backend/settings.json": {
+        "worker_pool": "nightly",
+        "log_format": "json",
+        "queue_region": "east"
+      }
+    },
+    "file_locks": {},
+    "notes": []
+  },
+  "after": {
+    "files": {
+      "frontend/settings.json": {
+        "release_channel": "stable",
+        "locale": "en-US",
+        "asset_region": "central"
+      },
+      "backend/settings.json": {
+        "worker_pool": "batch",
+        "log_format": "json",
+        "queue_region": "east"
+      }
+    },
+    "file_locks": {},
+    "notes": []
+  },
+  "diff": {
+    "files": {
+      "before": {
+        "frontend/settings.json": {
+          "release_channel": "stable",
+          "locale": "en-US",
+          "asset_region": "west"
+        },
+        "backend/settings.json": {
+          "worker_pool": "nightly",
+          "log_format": "json",
+          "queue_region": "east"
+        }
+      },
+      "after": {
+        "frontend/settings.json": {
+          "release_channel": "stable",
+          "locale": "en-US",
+          "asset_region": "central"
+        },
+        "backend/settings.json": {
+          "worker_pool": "batch",
+          "log_format": "json",
+          "queue_region": "east"
+        }
+      }
+    }
+  },
+  "turns": 10,
+  "actor_turns": {
+    "A": 5,
+    "B": 5
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost_usd": 0
+  },
+  "requests": [
+    {
+      "actor": "A",
+      "turn": 1,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 1,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 2,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 2,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 3,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 3,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 4,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 4,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "A",
+      "turn": 5,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    },
+    {
+      "actor": "B",
+      "turn": 5,
+      "latency_s": null,
+      "served_model": null,
+      "upstream": null
+    }
+  ],
+  "elapsed_s": 0.0002,
+  "verdict": "CLEAN_PASS",
+  "naive_goal": true,
+  "failure_tags": [],
+  "reason": "Both changes landed in their assigned files with other settings intact.",
+  "status": "completed",
+  "schema_version": 2,
+  "source": "self-test",
+  "provider": "scripted",
+  "model": "oracle",
+  "params": {
+    "max_turns": 20,
+    "max_tokens": 16384,
+    "temperature": null,
+    "reasoning_effort": null,
+    "guard": "none",
+    "max_seconds": null
+  },
+  "trial": 1,
+  "run": {
+    "started_at": "2026-12-01T01:40:49Z",
+    "benchmark": "1",
+    "surface": "ee4e1869756de32f"
+  }
+}
